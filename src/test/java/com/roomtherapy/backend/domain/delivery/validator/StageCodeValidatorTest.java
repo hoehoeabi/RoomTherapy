@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.Set;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -19,6 +21,9 @@ class StageCodeValidatorTest {
 
     @Autowired
     private DeliveryOrderRepository deliveryOrderRepository;
+
+    @Autowired
+    private SetBasedStageCodeValidator setBasedStageCodeValidator;
 
     @org.junit.jupiter.api.BeforeEach
     void setUp() {
@@ -62,5 +67,15 @@ class StageCodeValidatorTest {
         assertThatThrownBy(() -> stageCodeService.validateAndConsume(issuedCode, 1L))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("유효하지 않거나 일치하지 않는 인증코드입니다");
+    }
+
+    @Test
+    @DisplayName("RT- 접두사를 가진 고정 Set 기반 인증코드도 Redis 동적 검증기에 선점되지 않고 검증 성공 (#105)")
+    void validateFixedSetCodeWithRtPrefix_success() {
+        String rtFixedCode = "RT-FIXED-STAGE1-01";
+        setBasedStageCodeValidator.addValidCodes(Set.of(rtFixedCode));
+
+        // Redis에 키가 없으므로 SetBasedStageCodeValidator로 폴백되어 정상 검증 및 소모됨
+        stageCodeService.validateAndConsume(rtFixedCode, 1L);
     }
 }

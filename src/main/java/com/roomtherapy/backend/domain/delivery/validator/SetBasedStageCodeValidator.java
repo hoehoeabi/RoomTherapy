@@ -42,7 +42,7 @@ public class SetBasedStageCodeValidator implements StageCodeValidator {
     @Override
     public boolean supports(String code) {
         if (code == null || code.isBlank()) return false;
-        // RedisDynamicStageCodeValidator가 'RT-'를 처리하고, 나머지 모든 코드를 지원
+        // RedisDynamicStageCodeValidator가 Redis에 존재하는 동적 코드를 먼저 처리하고, 나머지를 지원
         return true;
     }
 
