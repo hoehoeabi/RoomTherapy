@@ -50,9 +50,8 @@ public class RedisDynamicStageCodeValidator implements StageCodeValidator {
 
     @Override
     public boolean supports(String code) {
-        if (code == null) return false;
-        String trimmed = code.trim().toLowerCase();
-        return trimmed.startsWith(DYNAMIC_PREFIX) || Boolean.TRUE.equals(redisTemplate.hasKey(REDIS_PREFIX + code.trim().toUpperCase()));
+        if (code == null || code.isBlank()) return false;
+        return Boolean.TRUE.equals(redisTemplate.hasKey(REDIS_PREFIX + code.trim().toUpperCase()));
     }
 
     @Override
