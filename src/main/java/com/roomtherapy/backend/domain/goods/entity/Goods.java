@@ -37,9 +37,6 @@ public class Goods extends BaseTimeEntity {
     @Column(nullable = false)
     private int price; // 리워드 상품인 경우 0원
 
-    @Column(length = 2000)
-    private String imageUrl;
-
     @Column(nullable = false)
     private int stockQuantity;
 
@@ -59,23 +56,28 @@ public class Goods extends BaseTimeEntity {
     @jakarta.persistence.OrderBy("displayOrder ASC, id ASC")
     private java.util.List<Goods3dObject> objects3d = new java.util.ArrayList<>();
 
+    @jakarta.persistence.OneToMany(mappedBy = "goods", cascade = jakarta.persistence.CascadeType.ALL, orphanRemoval = true, fetch = jakarta.persistence.FetchType.EAGER)
+    @jakarta.persistence.OrderBy("displayOrder ASC, id ASC")
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
+    private java.util.List<GoodsImage> images = new java.util.ArrayList<>();
+
     @Builder
     public Goods(String name, String description, int price, String imageUrl,
                  int stockQuantity, GoodsStatus status, User seller) {
         this.name = name;
         this.description = description;
         this.price = Math.max(0, price);
-        this.imageUrl = imageUrl;
         this.stockQuantity = Math.max(0, stockQuantity);
         this.status = status != null ? status : GoodsStatus.ACTIVE;
         this.seller = seller;
+        replaceImages(imageUrl);
     }
 
     public void update(String name, String description, int price, String imageUrl, int stockQuantity, GoodsStatus status) {
         this.name = name;
         this.description = description;
         this.price = Math.max(0, price);
-        this.imageUrl = imageUrl;
+        replaceImages(imageUrl);
         this.stockQuantity = Math.max(0, stockQuantity);
         if (this.stockQuantity == 0) {
             this.status = GoodsStatus.SOLD_OUT;
@@ -128,15 +130,49 @@ public class Goods extends BaseTimeEntity {
     }
 
     /**
-     * 다중 이미지 URL 목록 반환 (쉼표 구분 문자열 파싱)
+     * 1:N 상품 이미지 컬렉션을 쉼표 구분 문자열로 재구성 (하위 호환용)
+     */
+    public String getImageUrl() {
+        if (this.images == null || this.images.isEmpty()) {
+            return "";
+        }
+        return this.images.stream()
+                .map(GoodsImage::getImageUrl)
+                .filter(url -> url != null && !url.isBlank())
+                .collect(java.util.stream.Collectors.joining(","));
+    }
+
+    /**
+     * 다중 이미지 URL 목록 반환 (goods_images 1:N 테이블 기반)
      */
     public java.util.List<String> getImageList() {
-        if (this.imageUrl == null || this.imageUrl.isBlank()) {
+        if (this.images == null || this.images.isEmpty()) {
             return java.util.Collections.emptyList();
         }
-        return java.util.Arrays.stream(this.imageUrl.split(","))
+        return this.images.stream()
+                .map(GoodsImage::getImageUrl)
+                .filter(url -> url != null && !url.isBlank())
+                .toList();
+    }
+
+    /**
+     * 쉼표 구분 이미지 URL 문자열을 파싱하여 1:N GoodsImage 엔티티 목록으로 동기화
+     */
+    public void replaceImages(String rawCommaSeparatedUrls) {
+        this.images.clear();
+        if (rawCommaSeparatedUrls == null || rawCommaSeparatedUrls.isBlank()) {
+            return;
+        }
+        java.util.List<String> urls = java.util.Arrays.stream(rawCommaSeparatedUrls.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
+        for (int i = 0; i < urls.size(); i++) {
+            this.images.add(GoodsImage.builder()
+                    .goods(this)
+                    .imageUrl(urls.get(i))
+                    .displayOrder(i)
+                    .build());
+        }
     }
 }
