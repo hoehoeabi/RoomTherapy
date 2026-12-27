@@ -36,7 +36,8 @@ class SecurityProfileIntegrationTest {
     @SpringBootTest(properties = {
             "spring.profiles.active=prod",
             "spring.datasource.url=jdbc:h2:mem:prodtestdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
-            "spring.datasource.driver-class-name=org.h2.Driver"
+            "spring.datasource.driver-class-name=org.h2.Driver",
+            "app.crypto.aes-secret-key=test-prod-aes-secret-key-for-security-isolation-test"
     })
     @DisplayName("Production (운영) 프로파일 보안 격리 테스트")
     class ProdProfileTest {
