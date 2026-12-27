@@ -49,12 +49,14 @@ public class AesCryptoUtil {
         String keyToUse = (configuredSecretKey != null && !configuredSecretKey.isBlank())
                 ? configuredSecretKey
                 : DEFAULT_DEV_KEY;
-        staticKeySpec = deriveKey(keyToUse);
 
         boolean isProd = environment != null && Arrays.asList(environment.getActiveProfiles()).contains("prod");
         if (isProd && DEFAULT_DEV_KEY.equals(keyToUse)) {
-            log.warn("[보안 경고] 운영 환경(prod)에서 기본 AES 암호화 키가 사용 중입니다. 환경변수 AES_SECRET_KEY를 설정하세요.");
+            throw new IllegalStateException(
+                    "운영 환경(prod)에서는 기본 AES 암호화 키를 사용할 수 없습니다. 환경변수 AES_SECRET_KEY를 설정하세요.");
         }
+
+        staticKeySpec = deriveKey(keyToUse);
     }
 
     private static SecretKeySpec deriveKey(String rawKey) {
