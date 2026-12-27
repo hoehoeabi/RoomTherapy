@@ -429,3 +429,40 @@
             border: 1px dashed var(--border-light);
             border-radius: 10px;
         }
+
+        /* 10. 반응형 모바일 대응 */
+        @media (max-width: 600px) {
+            body {
+                padding: 16px 12px 44px;
+            }
+            .header-title-wrap h1 {
+                font-size: 18.5px;
+            }
+            .control-bar {
+                padding: 12px;
+            }
+            .view-mode-tabs {
+                width: 100%;
+                display: flex;
+            }
+            .view-mode-tab {
+                flex: 1;
+                text-align: center;
+            }
+            .search-box {
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+            }
+            .goods-group-card {
+                padding: 14px 12px;
+                border-radius: 14px;
+            }
+            .add-code-form-row {
+                flex-direction: column;
+            }
+            .btn-add-code-submit {
+                padding: 10px 16px;
+                width: 100%;
+            }
+        }
