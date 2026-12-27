@@ -13,10 +13,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.env.MockEnvironment;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 class AesEncryptionTest {
@@ -140,5 +142,17 @@ class AesEncryptionTest {
         String afterSecondRun = jdbcTemplate.queryForObject(
                 "SELECT recipient_name FROM users WHERE id = ?", String.class, user.getId());
         assertThat(afterSecondRun).isEqualTo(migratedName);
+    }
+
+    @Test
+    @DisplayName("prod 프로필에서 기본 AES 키를 사용하면 Fail-Fast로 기동 예외가 발생한다")
+    void init_prodWithDefaultKey_throwsException() {
+        MockEnvironment prodEnv = new MockEnvironment().withProperty("spring.profiles.active", "prod");
+        prodEnv.setActiveProfiles("prod");
+        AesCryptoUtil util = new AesCryptoUtil("roomtherapy-local-dev-aes-256-secret-key", prodEnv);
+
+        assertThatThrownBy(util::init)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("AES_SECRET_KEY");
     }
 }
