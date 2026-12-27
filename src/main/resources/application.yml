@@ -15,6 +15,8 @@ server:
 
 app:
   base-url: ${APP_BASE_URL:https://www.roomtherapy.kr}
+  crypto:
+    aes-secret-key: ${AES_SECRET_KEY:roomtherapy-local-dev-aes-256-secret-key}
   upload:
     max-image-mb: 70
     max-object-mb: 300
@@ -92,8 +94,3 @@ springdoc:
     operations-sorter: method
     display-request-duration: true
     doc-expansion: none
-
-# 개인정보 DB 암호화(AES-256-GCM) 설정
-app:
-  crypto:
-    aes-secret-key: ${AES_SECRET_KEY:roomtherapy-local-dev-aes-256-secret-key}
