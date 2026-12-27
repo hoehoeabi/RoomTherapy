@@ -3,7 +3,9 @@ package com.roomtherapy.backend.domain.delivery.entity;
 import com.roomtherapy.backend.domain.goods.entity.Goods;
 import com.roomtherapy.backend.domain.user.entity.User;
 import com.roomtherapy.backend.global.common.entity.BaseTimeEntity;
+import com.roomtherapy.backend.global.crypto.AesEncryptionConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -60,23 +62,28 @@ public class DeliveryOrder extends BaseTimeEntity {
     private String stageCode;
 
     // 수령인 성함
-    @Column(nullable = false, length = 50)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(nullable = false, length = 255)
     private String recipientName;
 
     // 연락처 (일반우편 배송 시 선택 사항)
-    @Column(length = 20)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 255)
     private String phone;
 
     // 우편번호
-    @Column(nullable = false, length = 10)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(nullable = false, length = 255)
     private String zipcode;
 
     // 기본 배송지 주소
-    @Column(nullable = false, length = 255)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(nullable = false, length = 512)
     private String address;
 
     // 상세 주소
-    @Column(length = 255)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 512)
     private String detailAddress;
 
     // 유저 게임 피드백 (선택 작성)

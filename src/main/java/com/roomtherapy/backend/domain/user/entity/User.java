@@ -1,7 +1,9 @@
 package com.roomtherapy.backend.domain.user.entity;
 
 import com.roomtherapy.backend.global.common.entity.BaseTimeEntity;
+import com.roomtherapy.backend.global.crypto.AesEncryptionConverter;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -42,23 +44,28 @@ public class User extends BaseTimeEntity {
     private boolean isCustomNickname = false;
 
     // 마이페이지에 저장해두는 기본 수령인 성함
-    @Column(length = 50)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 255)
     private String recipientName;
 
     // 마이페이지에 저장해두는 기본 연락처 (010-XXXX-XXXX)
-    @Column(length = 20)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 255)
     private String phone;
 
     // 마이페이지에 저장해두는 기본 우편번호 (5자리)
-    @Column(length = 10)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 255)
     private String zipcode;
 
     // 마이페이지에 저장해두는 기본 배송지 주소
-    @Column(length = 255)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 512)
     private String address;
 
     // 마이페이지에 저장해두는 상세 주소
-    @Column(length = 255)
+    @Convert(converter = AesEncryptionConverter.class)
+    @Column(length = 512)
     private String detailAddress;
 
     // 카카오톡 알림(나에게 보내기 API) 발송용 카카오 OAuth2 Access Token
