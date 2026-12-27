@@ -87,7 +87,6 @@
                         <th>신청 상품</th>
                         <th>인증코드</th>
                         <th>수령인</th>
-                        <th>연락처</th>
                         <th>우편번호</th>
                         <th>배송지 주소</th>
                         <th>배송 상태 / 삭제 관리</th>
@@ -114,7 +113,6 @@
                             <span style="font-family: monospace; font-weight: 700; color: #4F46E5;" th:text="${delivery.stageCode}">RT-1234</span>
                         </td>
                         <td th:text="${delivery.recipientName}">홍길동</td>
-                        <td th:text="${delivery.phone}">010-1234-5678</td>
                         <td th:text="${delivery.zipcode}">12345</td>
                         <td th:text="${delivery.address + ' ' + (delivery.detailAddress != null ? delivery.detailAddress : '')}">
                             서울특별시 강남구 테헤란로 123 402호
