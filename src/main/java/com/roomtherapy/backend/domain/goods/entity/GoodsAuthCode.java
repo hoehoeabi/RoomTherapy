@@ -11,6 +11,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,6 +26,9 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(
         name = "goods_auth_code",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_goods_auth_code", columnNames = {"goods_id", "code"})
+        },
         indexes = {
                 @Index(name = "idx_goods_auth_code", columnList = "goods_id, code")
         }
