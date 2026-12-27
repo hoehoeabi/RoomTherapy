@@ -138,3 +138,89 @@ function handleFeedbackModalBackdrop(event) {
     }
 }
 
+/* 8. 모바일 5페이지 단위 블록 페이지네이션 (1~5 <-> 6~10) */
+(function initResponsivePagination() {
+    const MOBILE_BREAKPOINT = 768;
+    const BLOCK_SIZE = 5;
+
+    function updatePagination() {
+        const pagination = document.querySelector('.pagination');
+        if (!pagination) return;
+
+        const allLinks = Array.from(pagination.querySelectorAll('.page-link'));
+        const numericLinks = [];
+        let prevLink = null;
+        let nextLink = null;
+
+        allLinks.forEach(link => {
+            const text = link.textContent.trim();
+            if (/^\d+$/.test(text)) {
+                numericLinks.push(link);
+            } else if (text.includes('이전')) {
+                prevLink = link;
+            } else if (text.includes('다음')) {
+                nextLink = link;
+            }
+        });
+
+        if (numericLinks.length === 0) return;
+
+        // 원본 href 보존 (PC 뷰 복원용)
+        if (prevLink && !prevLink.dataset.origHref) {
+            prevLink.dataset.origHref = prevLink.getAttribute('href') || '';
+        }
+        if (nextLink && !nextLink.dataset.origHref) {
+            nextLink.dataset.origHref = nextLink.getAttribute('href') || '';
+        }
+
+        const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+
+        if (!isMobile) {
+            numericLinks.forEach(link => { link.style.display = ''; });
+            if (prevLink) {
+                prevLink.style.display = '';
+                prevLink.setAttribute('href', prevLink.dataset.origHref);
+            }
+            if (nextLink) {
+                nextLink.style.display = '';
+                nextLink.setAttribute('href', nextLink.dataset.origHref);
+            }
+            return;
+        }
+
+        // 현재 활성 페이지 인덱스 (0-based)
+        let activeIdx = numericLinks.findIndex(link => link.classList.contains('active'));
+        if (activeIdx < 0) activeIdx = 0;
+
+        const blockStart = Math.floor(activeIdx / BLOCK_SIZE) * BLOCK_SIZE;
+        const blockEnd = Math.min(blockStart + BLOCK_SIZE - 1, numericLinks.length - 1);
+
+        numericLinks.forEach((link, idx) => {
+            link.style.display = (idx >= blockStart && idx <= blockEnd) ? '' : 'none';
+        });
+
+        // 이전 5페이지 블록 이동 (예: 6~10 -> 5페이지)
+        if (prevLink) {
+            if (blockStart > 0) {
+                prevLink.style.display = '';
+                prevLink.setAttribute('href', numericLinks[blockStart - 1].getAttribute('href'));
+            } else {
+                prevLink.style.display = 'none';
+            }
+        }
+
+        // 다음 5페이지 블록 이동 (예: 1~5 -> 6페이지)
+        if (nextLink) {
+            if (blockEnd < numericLinks.length - 1) {
+                nextLink.style.display = '';
+                nextLink.setAttribute('href', numericLinks[blockEnd + 1].getAttribute('href'));
+            } else {
+                nextLink.style.display = 'none';
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', updatePagination);
+    window.addEventListener('resize', updatePagination);
+})();
+
