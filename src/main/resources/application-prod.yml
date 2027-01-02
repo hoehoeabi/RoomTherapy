@@ -69,3 +69,12 @@ app:
     max-total-mb: 3000
     temp-dir: /var/tmp
 
+# ==========================================
+# 운영 환경 Swagger UI / OpenAPI 명세 비활성화
+# ==========================================
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
