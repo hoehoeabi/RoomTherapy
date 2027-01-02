@@ -63,6 +63,7 @@ public class SecurityConfig {
                 // 접근 권한 설정
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/unity/goods/*/issue-code").authenticated()
+                        .requestMatchers("/api/goods/verify-code").authenticated()
                         .requestMatchers(
                                 "/",
                                 "/css/**",
