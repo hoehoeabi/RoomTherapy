@@ -46,12 +46,14 @@ class SecurityProfileIntegrationTest {
         private ApplicationContext context;
 
         @Test
-        @DisplayName("운영 환경에서는 테스트 백도어 및 권한 승격 빈이 등록되지 않아야 하고 secure 쿠키는 true여야 한다")
+        @DisplayName("운영 환경에서는 테스트 백도어 및 권한 승격 빈이 등록되지 않아야 하고 secure 쿠키 true 및 Swagger 비활성화여야 한다")
         void prodProfile_beansIsolatedAndSecureCookie() {
             assertThat(context.containsBean("testAuthController")).isFalse();
             assertThat(context.containsBean("userRoleController")).isFalse();
             assertThat(context.containsBean("dataInitializer")).isFalse();
             assertThat(CookieUtil.isSecure()).isTrue();
+            assertThat(context.getEnvironment().getProperty("springdoc.api-docs.enabled", Boolean.class)).isFalse();
+            assertThat(context.getEnvironment().getProperty("springdoc.swagger-ui.enabled", Boolean.class)).isFalse();
         }
     }
 }

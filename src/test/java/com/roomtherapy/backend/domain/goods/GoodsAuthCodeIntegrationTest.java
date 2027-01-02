@@ -319,6 +319,7 @@ class GoodsAuthCodeIntegrationTest {
         ));
 
         mockMvc.perform(get("/api/goods/verify-code")
+                        .cookie(new Cookie("accessToken", user1Token))
                         .param("goodsId", String.valueOf(goods.id()))
                         .param("code", "VALID-CODE-123"))
                 .andExpect(status().isOk())
@@ -335,6 +336,7 @@ class GoodsAuthCodeIntegrationTest {
         ));
 
         mockMvc.perform(get("/api/goods/verify-code")
+                        .cookie(new Cookie("accessToken", user1Token))
                         .param("goodsId", String.valueOf(goods.id()))
                         .param("code", "WRONG-CODE-999"))
                 .andExpect(status().isOk())
