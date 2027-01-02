@@ -40,6 +40,9 @@ public enum ErrorCode {
     // 413 Payload Too Large
     FILE_SIZE_EXCEEDED(HttpStatus.PAYLOAD_TOO_LARGE, "FILE_413_01", "업로드 파일 크기가 허용 한도(개별 최대 300MB, 전체 최대 3000MB)를 초과했습니다."),
 
+    // 429 Too Many Requests
+    TOO_MANY_REQUESTS(HttpStatus.TOO_MANY_REQUESTS, "RATE_429_01", "요청 횟수가 너무 많습니다. 1분 후 다시 시도해 주세요."),
+
     // 500 Internal Server Error
     INTERNAL_SERVER_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "500", "서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
 
